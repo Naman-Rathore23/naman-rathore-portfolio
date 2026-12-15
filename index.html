@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naman Rathore — AWS Cloud &amp; DevOps Engineer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #090d16;
+      --bg-card: rgba(15, 23, 42, 0.55);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-sky: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-primary);
+      color: #e2e8f0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    .engineering-grid {
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 55%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 55%, transparent 100%);
+    }
+
+    #cursorSpotlight {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: radial-gradient(600px circle at var(--x, 50%) var(--y, 30%), rgba(56, 189, 248, 0.06), transparent 45%);
+      transition: opacity 0.3s ease;
+    }
+
+    .surface-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+    .surface-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: 0 24px 48px -18px rgba(2, 6, 23, 0.85), 0 0 0 1px rgba(56, 189, 248, 0.12);
+    }
+
+    .avatar-crop {
+      object-fit: cover;
+      object-position: 47% 27%;
+      transform: scale(1.42);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .avatar-wrapper:hover .avatar-crop {
+      transform: scale(1.5);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #090d16;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+    .primary-btn:hover {
+      transform: translateY(-1.5px);
+      box-shadow: 0 10px 25px -6px rgba(245, 158, 11, 0.45);
+      filter: brightness(1.05);
+    }
+
+    ::-webkit-scrollbar { width: 7px; }
+    ::-webkit-scrollbar-track { background: #090d16; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-400/30 selection:text-sky-200">
+
+  <div class="fixed inset-0 engineering-grid pointer-events-none z-0"></div>
+  <div id="cursorSpotlight"></div>
+
+  <div id="bootScreen" class="fixed inset-0 z-50 bg-[#070a12] flex items-center justify-center p-6 transition-opacity duration-500">
+    <div class="w-full max-w-lg rounded-xl bg-[#0d1322] border border-slate-800 p-6 shadow-2xl font-mono text-xs">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-800/80 text-slate-400">
+        <span>ssm-session :: ap-south-1</span>
+        <span class="text-emerald-400">TLS 1.3</span>
+      </div>
+      <div id="bootLogs" class="space-y-2 text-slate-300 min-h-[115px]"></div>
+      <div class="mt-4 w-full bg-slate-800/80 h-1 rounded-full overflow-hidden">
+        <div id="bootBar" class="h-full bg-gradient-to-r from-amber-400 to-sky-400 w-0 transition-all duration-300"></div>
+      </div>
+    </div>
+  </div>
+
+  <header class="fixed top-0 inset-x-0 z-40 bg-[#090d16]/80 backdrop-blur-md border-b border-slate-800/70">
+    <div class="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 font-semibold tracking-tight text-white">
+        <div class="w-8 h-8 rounded-full overflow-hidden border border-amber-400/50 bg-slate-900 flex items-center justify-center shrink-0">
+          <img
+            src="profile.png"
+            alt="Naman Rathore"
+            class="w-full h-full avatar-crop"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <span class="hidden text-xs font-mono text-amber-400 font-bold">NR</span>
+        </div>
+        <span>Naman Rathore</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm text-slate-400">
+        <a href="#architecture" class="hover:text-white transition">Architecture</a>
+        <a href="#experience" class="hover:text-white transition">Experience</a>
+        <a href="#projects" class="hover:text-white transition">Projects</a>
+        <a href="#skills" class="hover:text-white transition">Skills</a>
+        <a href="#terminal" class="hover:text-white transition">CLI</a>
+      </nav>
+      <a href="#contact" class="primary-btn font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg">
+        Get in Touch
+      </a>
+    </div>
+  </header>
+
+  <section class="relative z-10 min-h-screen flex items-center pt-28 pb-20 px-6">
+    <div class="max-w-6xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-slate-300 font-mono text-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Open to AWS Cloud Support &amp; DevOps Roles • Kota, Rajasthan</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl font-bold tracking-tight leading-[1.1] text-white">
+          Building resilient <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-sky-400">AWS cloud infrastructure</span> &amp; Linux systems.
+        </h1>
+
+        <div class="text-lg sm:text-xl font-mono text-sky-400 h-7">
+          <span id="typewriter"></span><span class="animate-pulse text-slate-400">|</span>
+        </div>
+
+        <p class="text-slate-400 text-base sm:text-lg max-w-2xl leading-relaxed">
+          BCA Graduate (2026) and <span class="text-slate-200 font-medium">100% Top Performer</span> in AWS Cloud Computing Training. Experienced in multi-AZ VPC design, IAM permissions boundaries, Application Load Balancer routing, and production Linux troubleshooting.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="#projects" class="primary-btn font-semibold text-sm px-6 py-3.5 rounded-xl">
+            View Infrastructure Projects
+          </a>
+          <a href="#architecture" class="px-6 py-3.5 rounded-xl border border-slate-700/80 bg-slate-900/50 hover:bg-slate-800/70 text-slate-200 font-medium text-sm transition">
+            Explore VPC Simulator
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-6 pt-8 border-t border-slate-800/80 max-w-lg">
+          <div>
+            <div class="text-2xl sm:text-3xl font-bold text-white">100%</div>
+            <div class="text-xs text-slate-400 mt-1">AWS Training Score</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-bold text-white">5+</div>
+            <div class="text-xs text-slate-400 mt-1">End-to-End Cloud Builds</div>
+          </div>
+          <div>
+            <div class="text-2xl sm:text-3xl font-bold text-white">6 Mos</div>
+            <div class="text-xs text-slate-400 mt-1">Cloud Support Internship</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="surface-card avatar-wrapper rounded-2xl p-6 sm:p-7">
+          <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-800/80">
+            <div class="flex items-center gap-2 font-mono text-xs text-slate-400">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>engineer-profile.json</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 font-mono text-xs border border-emerald-500/20">
+              Verified
+            </span>
+          </div>
+
+          <div class="flex items-center gap-4 mb-5 p-3.5 rounded-xl bg-slate-950/75 border border-slate-800/90">
+            <div class="relative w-20 h-20 rounded-xl overflow-hidden border border-amber-400/40 shadow-lg shrink-0 bg-slate-900 flex items-center justify-center">
+              <img
+                src="profile.png"
+                alt="Naman Rathore Portrait"
+                class="w-full h-full avatar-crop"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              />
+              <span class="hidden text-lg font-mono font-bold text-amber-400">NR</span>
+            </div>
+            <div class="min-w-0">
+              <h2 class="text-lg font-bold text-white truncate">Naman Rathore</h2>
+              <p class="font-mono text-xs text-sky-400 mt-0.5">AWS Cloud &amp; DevOps Engineer</p>
+              <div class="inline-flex items-center gap-1.5 mt-2 px-2 py-0.5 rounded bg-slate-900 border border-slate-800 font-mono text-[11px] text-slate-300">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>Kota, Rajasthan</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-3 font-mono text-xs sm:text-sm">
+            <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/70 flex justify-between items-center">
+              <span class="text-slate-400">Education</span>
+              <span class="text-sky-300">BCA • VMOU Kota (2023–26)</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/70 flex justify-between items-center">
+              <span class="text-slate-400">Primary Focus</span>
+              <span class="text-amber-300">AWS • Linux • Networking</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800/70 flex justify-between items-center">
+              <span class="text-slate-400">DevOps Exposure</span>
+              <span class="text-slate-200">Git • Docker • Terraform • K8s</span>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>Preferred Region</span>
+            <span class="text-slate-300">ap-south-1 (Mumbai)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture" class="relative z-10 py-24 px-6">
+    <div class="max-w-6xl mx-auto reveal">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+        <div>
+          <p class="font-mono text-xs text-sky-400 uppercase tracking-widest mb-2">Interactive Topology</p>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white">Three-Tier AWS Traffic Flow</h2>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="simulateTraffic('healthy')" class="px-4 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-emerald-400/60 text-slate-200 font-mono text-xs transition">
+            Normal HTTPS Flow
+          </button>
+          <button onclick="simulateTraffic('scale')" class="px-4 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-amber-400/60 text-slate-200 font-mono text-xs transition">
+            Auto Scaling Refresh
+          </button>
+          <button onclick="simulateTraffic('block')" class="px-4 py-2 rounded-lg bg-slate-900 border border-slate-700 hover:border-rose-400/60 text-slate-200 font-mono text-xs transition">
+            User-Agent 503 Rule
+          </button>
+        </div>
+      </div>
+
+      <div class="surface-card rounded-2xl p-6 sm:p-8">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-5 items-stretch text-left font-mono">
+          <div id="node-user" class="p-5 rounded-xl bg-slate-950/70 border border-slate-800 transition-all duration-300">
+            <div class="text-xs text-slate-400 mb-2">01 / EDGE</div>
+            <div class="font-semibold text-white text-sm">Client &amp; IGW</div>
+            <div class="text-xs text-slate-400 mt-1.5 leading-relaxed">Inbound HTTPS routed via Internet Gateway</div>
+          </div>
+
+          <div id="node-alb" class="p-5 rounded-xl bg-slate-950/70 border border-slate-800 transition-all duration-300">
+            <div class="text-xs text-amber-400 mb-2">02 / PUBLIC SUBNET</div>
+            <div class="font-semibold text-white text-sm">Application Load Balancer</div>
+            <div class="text-xs text-slate-400 mt-1.5 leading-relaxed">Path &amp; User-Agent listener inspection</div>
+          </div>
+
+          <div id="node-asg" class="p-5 rounded-xl bg-slate-950/70 border border-slate-800 transition-all duration-300">
+            <div class="text-xs text-sky-400 mb-2">03 / PRIVATE SUBNET</div>
+            <div class="font-semibold text-white text-sm">EC2 Auto Scaling Group</div>
+            <div id="asgCount" class="text-xs text-emerald-400 mt-1.5 leading-relaxed">2 Healthy Targets • SSM Managed</div>
+          </div>
+
+          <div id="node-s3" class="p-5 rounded-xl bg-slate-950/70 border border-slate-800 transition-all duration-300">
+            <div class="text-xs text-slate-400 mb-2">04 / STORAGE &amp; IAM</div>
+            <div class="font-semibold text-white text-sm">S3 + Instance Role</div>
+            <div class="text-xs text-slate-400 mt-1.5 leading-relaxed">Keyless least-privilege access &amp; backups</div>
+          </div>
+        </div>
+
+        <div id="simStatus" class="mt-6 p-4 rounded-xl bg-slate-950/80 border border-slate-800/90 font-mono text-xs sm:text-sm text-slate-300">
+          <span class="text-sky-400">status:</span> Select a routing scenario above to inspect request path behavior across subnets.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience" class="relative z-10 py-24 px-6">
+    <div class="max-w-6xl mx-auto reveal">
+      <p class="font-mono text-xs text-amber-400 uppercase tracking-widest mb-2">Background</p>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white mb-12">Experience &amp; Credentials</h2>
+
+      <div class="grid lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-2 surface-card rounded-2xl p-7 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="text-xl sm:text-2xl font-bold text-white">AWS Cloud Support Intern</h3>
+            <span class="px-3 py-1 rounded-md bg-slate-800 text-slate-300 font-mono text-xs">Feb 2026 – Jul 2026</span>
+          </div>
+          <div class="text-sky-400 font-mono text-sm mb-6">AI Skills Lab (Hyper Tech Global Technologies)</div>
+          <ul class="space-y-3 text-slate-300 text-sm leading-relaxed">
+            <li class="flex gap-3">
+              <span class="text-amber-400 font-mono">01</span>
+              <span>Investigated and resolved EC2 reachability, SSH authentication, Security Group rules, and AWS Console configuration issues during practical labs.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-amber-400 font-mono">02</span>
+              <span>Troubleshot Linux storage workflows including EBS volume attachment, filesystem formatting, mounting, and persistent boot entries.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-amber-400 font-mono">03</span>
+              <span>Conducted technical doubt-resolution sessions covering VPC CIDR allocation, public/private subnets, route tables, IGW, and NAT Gateways.</span>
+            </li>
+            <li class="flex gap-3">
+              <span class="text-amber-400 font-mono">04</span>
+              <span>Guided learners through ALB listener rules, Target Groups, Auto Scaling Groups, IAM roles, and three-tier deployment workflows using S3, Nginx, and sample Java applications.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-6">
+          <div class="surface-card rounded-2xl p-6">
+            <span class="font-mono text-xs text-emerald-400">Top Performer • 100% Score</span>
+            <h4 class="text-lg font-semibold text-white mt-1.5">AWS Cloud Computing Training</h4>
+            <p class="text-xs text-slate-400 font-mono mt-1">Internshala Trainings • May 2025 – Jul 2025</p>
+            <p class="text-sm text-slate-400 mt-3 leading-relaxed">
+              Eight-week hands-on program focused on EC2, S3, VPC architecture, IAM policies, and NAT Gateway lab deployments.
+            </p>
+          </div>
+
+          <div class="surface-card rounded-2xl p-6">
+            <span class="font-mono text-xs text-sky-400">Certification &amp; Degree</span>
+            <h4 class="text-base font-semibold text-white mt-1.5">Cloud Computing &amp; DevOps Program</h4>
+            <p class="text-xs text-slate-400 font-mono mt-0.5">Hyper Tech Global Technologies</p>
+
+            <div class="mt-4 pt-4 border-t border-slate-800">
+              <h4 class="text-base font-semibold text-white">Bachelor of Computer Applications (BCA)</h4>
+              <p class="text-xs text-slate-400 font-mono mt-0.5">Vardhman Mahaveer Open University, Kota • 2023 – 2026</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="relative z-10 py-24 px-6">
+    <div class="max-w-6xl mx-auto reveal">
+      <p class="font-mono text-xs text-sky-400 uppercase tracking-widest mb-2">Selected Implementations</p>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white mb-12">Cloud &amp; Linux Projects</h2>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="surface-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-amber-400 mb-3">01 / HIGH AVAILABILITY</div>
+            <h3 class="text-lg font-bold text-white mb-3">AWS Three-Tier Web Application on EC2, ALB &amp; ASG</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5">
+              Architected a Multi-AZ VPC with public/private subnets, IGW, and NAT Gateway. Built custom AMIs and executed zero-downtime Auto Scaling Instance Refreshes managed via SSM Session Manager.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-800/80 font-mono text-xs text-slate-300">
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">VPC</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">ALB</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">Auto Scaling</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">SSM</span>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-emerald-400 mb-3">02 / STORAGE &amp; AUTOMATION</div>
+            <h3 class="text-lg font-bold text-white mb-3">AWS EBS Volume &amp; Nightly S3 Backup</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5">
+              Provisioned a 1 GiB gp3 EBS volume formatted with XFS, mounted at <code class="text-slate-200">/logs</code> using UUID and <code class="text-slate-200">nofail</code> in <code class="text-slate-200">/etc/fstab</code>. Automated cron Bash archives to S3 via IAM instance role.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-800/80 font-mono text-xs text-slate-300">
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">Linux</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">XFS</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">Cron</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">S3</span>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-sky-400 mb-3">03 / IAM GOVERNANCE</div>
+            <h3 class="text-lg font-bold text-white mb-3">Delegated Administration with Permissions Boundary</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5">
+              Enforced permissions boundaries and inline guardrails to cap sub-administrator privileges, control <code class="text-slate-200">iam:PassRole</code> attachment, and validate keyless S3 access from EC2.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-800/80 font-mono text-xs text-slate-300">
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">IAM</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">Guardrails</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">PassRole</span>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="font-mono text-xs text-sky-400 mb-3">04 / PRIVATE NETWORKING</div>
+            <h3 class="text-lg font-bold text-white mb-3">AWS VPC Peering &amp; Bastion Proxy Jump</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5">
+              Connected non-overlapping CIDR VPCs with bidirectional route tables. Secured private instances using Bastion SSH Proxy Jump and validated Security Group isolation with controlled failure tests.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-800/80 font-mono text-xs text-slate-300">
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">VPC Peering</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">CIDR</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">SSH ProxyJump</span>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6 flex flex-col justify-between md:col-span-2">
+          <div>
+            <div class="font-mono text-xs text-amber-400 mb-3">05 / LAYER-7 TRAFFIC CONTROL</div>
+            <h3 class="text-lg font-bold text-white mb-3">ALB Advanced Routing: Path-Based &amp; Device-Specific Access Control</h3>
+            <p class="text-sm text-slate-400 leading-relaxed mb-5">
+              Configured Application Load Balancer listener rules evaluating URL paths alongside HTTP <code class="text-slate-200">User-Agent</code> headers to route desktop and mobile clients to dedicated Target Groups and return fixed 503 responses for restricted device types.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-4 border-t border-slate-800/80 font-mono text-xs text-slate-300">
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">ALB Listener Rules</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">User-Agent</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800/80">Target Groups</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" class="relative z-10 py-24 px-6">
+    <div class="max-w-6xl mx-auto reveal">
+      <p class="font-mono text-xs text-amber-400 uppercase tracking-widest mb-2">Core Stack</p>
+      <h2 class="text-3xl sm:text-4xl font-bold text-white mb-12">Technical Skills</h2>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="surface-card rounded-2xl p-6">
+          <h3 class="text-amber-400 font-mono font-semibold text-xs uppercase tracking-wider mb-4">AWS Cloud</h3>
+          <div class="flex flex-wrap gap-2 text-xs font-mono text-slate-300">
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">EC2</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">VPC</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">S3</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">EBS</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">IAM &amp; Boundaries</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">ALB &amp; Target Groups</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Auto Scaling</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">SSM Session Manager</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Route 53</span>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6">
+          <h3 class="text-emerald-400 font-mono font-semibold text-xs uppercase tracking-wider mb-4">Linux Administration</h3>
+          <div class="flex flex-wrap gap-2 text-xs font-mono text-slate-300">
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Ubuntu</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Amazon Linux</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">SSH &amp; Permissions</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">systemd</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">cron</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Mounting &amp; fstab</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Bash Scripting</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Nginx</span>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6">
+          <h3 class="text-sky-400 font-mono font-semibold text-xs uppercase tracking-wider mb-4">Networking</h3>
+          <div class="flex flex-wrap gap-2 text-xs font-mono text-slate-300">
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">TCP/IP</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">CIDR &amp; Subnets</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">DNS &amp; HTTP/HTTPS</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Route Tables</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">IGW &amp; NAT Gateway</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Security Groups</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Network ACLs</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">VPC Peering</span>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-2xl p-6">
+          <h3 class="text-slate-300 font-mono font-semibold text-xs uppercase tracking-wider mb-4">DevOps Tools (Basic)</h3>
+          <div class="flex flex-wrap gap-2 text-xs font-mono text-slate-300">
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Git &amp; GitHub</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Docker</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Terraform</span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800">Kubernetes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="terminal" class="relative z-10 py-24 px-6">
+    <div class="max-w-4xl mx-auto reveal">
+      <p class="font-mono text-xs text-sky-400 uppercase tracking-widest mb-2">Interactive Shell</p>
+      <h2 class="text-3xl font-bold text-white mb-6">Query Profile via CLI</h2>
+
+      <div class="rounded-2xl overflow-hidden border border-slate-800 bg-[#0b101b] shadow-2xl font-mono text-xs sm:text-sm">
+        <div class="bg-[#111827] px-4 py-3 flex items-center justify-between border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+            <span class="ml-2 text-xs text-slate-400">naman@kota-cloud:~</span>
+          </div>
+          <div class="flex gap-2 text-xs">
+            <button onclick="runCmd('whoami')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">whoami</button>
+            <button onclick="runCmd('skills')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">skills</button>
+            <button onclick="runCmd('projects')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">projects</button>
+            <button onclick="runCmd('contact')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">contact</button>
+          </div>
+        </div>
+
+        <div id="termOutput" class="p-5 h-60 overflow-y-auto space-y-2.5 text-slate-300">
+          <div class="text-slate-400">Type <span class="text-amber-400">help</span> or select a quick command above to inspect profile metadata.</div>
+        </div>
+
+        <form onsubmit="handleTerminal(event)" class="flex items-center border-t border-slate-800 px-4 py-3 bg-slate-950/60">
+          <span class="text-emerald-400 mr-2.5">$</span>
+          <input id="termInput" type="text" placeholder="help, whoami, skills, projects, contact, clear..." class="w-full bg-transparent outline-none text-slate-100 placeholder-slate-600" autocomplete="off" />
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact" class="relative z-10 py-20 px-6 border-t border-slate-800/80 bg-[#070a12]">
+    <div class="max-w-4xl mx-auto text-center space-y-6 reveal">
+      <h2 class="text-3xl sm:text-5xl font-bold text-white tracking-tight">Let’s build reliable cloud systems.</h2>
+      <p class="text-slate-400 max-w-xl mx-auto text-sm sm:text-base">
+        Seeking entry-level <span class="text-slate-200">AWS Cloud Support</span>, <span class="text-slate-200">Cloud Operations</span>, or <span class="text-slate-200">Junior DevOps</span> opportunities.
+      </p>
+
+      <div class="flex flex-wrap justify-center gap-4 pt-2 font-mono text-xs sm:text-sm">
+        <a href="mailto:namanrathore2308@gmail.com" class="primary-btn font-semibold px-6 py-3.5 rounded-xl">
+          namanrathore2308@gmail.com
+        </a>
+        <a href="tel:+917737257148" class="px-6 py-3.5 rounded-xl bg-slate-900 border border-slate-700/80 hover:border-slate-500 text-slate-200 transition">
+          +91 7737257148
+        </a>
+      </div>
+
+      <div class="pt-10 text-xs font-mono text-slate-500">
+        © 2026 Naman Rathore • Kota, Rajasthan
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const bootLines = [
+      "[OK] Initializing VPC topology (10.0.0.0/16)...",
+      "[OK] Attaching Internet Gateway & verifying route tables...",
+      "[OK] Mounting /logs XFS volume via /etc/fstab UUID...",
+      "[OK] Enforcing IAM permissions boundary guardrails...",
+      "[OK] Ready."
+    ];
+    const bootLogs = document.getElementById("bootLogs");
+    const bootBar = document.getElementById("bootBar");
+    let step = 0;
+
+    const bootTimer = setInterval(() => {
+      if (step < bootLines.length) {
+        const div = document.createElement("div");
+        div.textContent = bootLines[step];
+        bootLogs.appendChild(div);
+        bootBar.style.width = `${((step + 1) / bootLines.length) * 100}%`;
+        step++;
+      } else {
+        clearInterval(bootTimer);
+        setTimeout(() => {
+          const screen = document.getElementById("bootScreen");
+          screen.style.opacity = "0";
+          setTimeout(() => screen.remove(), 500);
+        }, 250);
+      }
+    }, 200);
+
+    const spotlight = document.getElementById("cursorSpotlight");
+    window.addEventListener("mousemove", (e) => {
+      spotlight.style.setProperty("--x", `${e.clientX}px`);
+      spotlight.style.setProperty("--y", `${e.clientY}px`);
+    });
+
+    const roles = [
+      "AWS Cloud Support Engineer",
+      "Linux & VPC Infrastructure Specialist",
+      "IAM Security & ALB Routing Builder",
+      "Aspiring Junior DevOps Engineer"
+    ];
+    let rIdx = 0, cIdx = 0, deleting = false;
+    const tw = document.getElementById("typewriter");
+
+    function typeLoop() {
+      const current = roles[rIdx];
+      tw.textContent = deleting ? current.slice(0, cIdx--) : current.slice(0, cIdx++);
+      if (!deleting && cIdx > current.length) {
+        deleting = true;
+        setTimeout(typeLoop, 1600);
+        return;
+      }
+      if (deleting && cIdx < 0) {
+        deleting = false;
+        rIdx = (rIdx + 1) % roles.length;
+      }
+      setTimeout(typeLoop, deleting ? 32 : 60);
+    }
+    typeLoop();
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) entry.target.classList.add("active");
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+    function simulateTraffic(mode) {
+      const nodes = ["node-user", "node-alb", "node-asg", "node-s3"].map(id => document.getElementById(id));
+      const status = document.getElementById("simStatus");
+      const asgCount = document.getElementById("asgCount");
+
+      nodes.forEach(n => {
+        n.style.borderColor = "rgb(30 41 59)";
+        n.style.boxShadow = "none";
+      });
+
+      if (mode === "healthy") {
+        asgCount.textContent = "2 Healthy Targets • SSM Managed";
+        status.innerHTML = `<span class="text-emerald-400">[200 OK]</span> HTTPS traffic routed via IGW → Public ALB → Private EC2 Target Group → Keyless S3 IAM Role.`;
+        nodes.forEach((n, i) => setTimeout(() => {
+          n.style.borderColor = "rgba(52, 211, 153, 0.55)";
+          n.style.boxShadow = "0 0 20px rgba(52, 211, 153, 0.12)";
+        }, i * 160));
+      } else if (mode === "scale") {
+        asgCount.textContent = "Scaling Out: 2 → 4 EC2 Instances";
+        status.innerHTML = `<span class="text-amber-400">[INSTANCE REFRESH]</span> Auto Scaling Group rolling out updated Launch Template AMI across Availability Zones.`;
+        nodes.forEach((n, i) => setTimeout(() => {
+          n.style.borderColor = "rgba(251, 191, 36, 0.55)";
+          n.style.boxShadow = "0 0 20px rgba(251, 191, 36, 0.12)";
+        }, i * 150));
+      } else if (mode === "block") {
+        status.innerHTML = `<span class="text-rose-400">[503 SERVICE UNAVAILABLE]</span> ALB Listener Rule matched restricted User-Agent header and returned a fixed 503 response.`;
+        [nodes[0], nodes[1]].forEach(n => {
+          n.style.borderColor = "rgba(251, 113, 133, 0.6)";
+          n.style.boxShadow = "0 0 20px rgba(251, 113, 133, 0.12)";
+        });
+      }
+    }
+
+    const termOutput = document.getElementById("termOutput");
+    const commands = {
+      help: "Available commands: whoami | skills | projects | contact | clear",
+      whoami: "Naman Rathore — BCA Graduate (2026), AWS Cloud Support Intern @ AI Skills Lab, 100% Top Performer on Internshala AWS Training.",
+      skills: "AWS (EC2, VPC, S3, EBS, IAM Boundaries, ALB, ASG, SSM) | Linux (Ubuntu, Amazon Linux, fstab, cron, Bash, Nginx) | DevOps Basics (Git, Docker, Terraform, Kubernetes).",
+      projects: "1) Three-Tier Web App (EC2/ALB/ASG)  2) EBS XFS + Nightly S3 Cron Backup  3) IAM Delegated Admin Boundary  4) VPC Peering + Bastion Jump  5) ALB Path & User-Agent Routing.",
+      contact: "Email: namanrathore2308@gmail.com | Phone: +91 7737257148 | Location: Kota, Rajasthan."
+    };
+
+    function runCmd(cmd) {
+      const clean = cmd.trim().toLowerCase();
+      if (!clean) return;
+      if (clean === "clear") {
+        termOutput.innerHTML = "";
+        return;
+      }
+      const line = document.createElement("div");
+      line.innerHTML = `<span class="text-emerald-400">$</span> <span class="text-white">${clean}</span>`;
+      termOutput.appendChild(line);
+
+      const res = document.createElement("div");
+      res.className = "text-slate-400 pl-3 leading-relaxed";
+      res.textContent = commands[clean] || `Command not found: '${clean}'. Type 'help' to see available commands.`;
+      termOutput.appendChild(res);
+
+      termOutput.scrollTop = termOutput.scrollHeight;
+    }
+
+    function handleTerminal(e) {
+      e.preventDefault();
+      const input = document.getElementById("termInput");
+      runCmd(input.value);
+      input.value = "";
+    }
+  </script>
+</body>
+</html>
